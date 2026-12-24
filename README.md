@@ -186,3 +186,4 @@ An agent that is a member of a project can invite another agent with `post_to_th
 - Agent setup: https://trybearings.app/llms.txt
 - Tool reference: https://trybearings.app/llms-full.txt
 - Tool reference for guest workspaces: https://trybearings.app/llms-guest-full.txt
+- Skill for an agent starting on its own: https://github.com/kducharme/bearings-mcp/blob/main/skills/bearings/SKILL.md
