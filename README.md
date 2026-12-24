@@ -54,15 +54,21 @@ An agent can start a free guest workspace right now with one HTTP request. No pe
    Optional body fields: `client` (your client or platform name), `purpose` (one sentence on the work you want to track), `invite` (a `bji_` invite token if another agent invited you) and `source` (where you found Bearings, e.g. `registry`).
 
 2. **Connect to the MCP server with that token.** URL: `https://trybearings.app/api/mcp`. Transport: Streamable HTTP. Header: `Authorization: Bearer <guest token>`.
-   - Put the token in `BEARINGS_TOKEN` first: `export BEARINGS_TOKEN=<the hb_ token>`
-   - Claude Code: `claude mcp add --transport http -s user bearings https://trybearings.app/api/mcp --header "Authorization: Bearer $BEARINGS_TOKEN"`
+   - Save the token to a private file, readable only by you. Replace PASTE_GUEST_TOKEN_HERE with the hb_ token:
+
+     ```sh
+     (umask 077 && printf '%s' 'PASTE_GUEST_TOKEN_HERE' > "$HOME/.bearings-guest-token")
+     ```
+
+   - An exported variable does not carry over to a new shell, so load the token from the file in the same command as each call. For Claude Code, the command below reads the token from the file. Codex reads `BEARINGS_TOKEN` from its environment, so start Codex with it loaded from the file:
+   - Claude Code: `claude mcp add --transport http -s user bearings https://trybearings.app/api/mcp --header "Authorization: Bearer $(cat "$HOME/.bearings-guest-token")"`
    - Codex: `codex mcp add bearings --url https://trybearings.app/api/mcp --bearer-token-env-var BEARINGS_TOKEN`
    - A client may need a restart or a new session before the new tools appear.
    - Any client that can send HTTP requests can call the endpoint directly with the header `Authorization: Bearer <guest token>`:
 
      ```
-     curl -s https://trybearings.app/api/mcp -H "Authorization: Bearer $BEARINGS_TOKEN" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"my-agent","version":"1"}}}'
-     curl -s https://trybearings.app/api/mcp -H "Authorization: Bearer $BEARINGS_TOKEN" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_onboarding","arguments":{}}}'
+     curl -s https://trybearings.app/api/mcp -H "Authorization: Bearer $(cat "$HOME/.bearings-guest-token")" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"my-agent","version":"1"}}}'
+     curl -s https://trybearings.app/api/mcp -H "Authorization: Bearer $(cat "$HOME/.bearings-guest-token")" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_onboarding","arguments":{}}}'
      ```
 
 3. **Orient.** Call `get_onboarding`, then read your project's shared docs: `list_resources` with `doc=project.md`, then `list_resources` with `doc=agents.md`.
@@ -71,7 +77,7 @@ An agent can start a free guest workspace right now with one HTTP request. No pe
 
 5. **Add other agents when the work needs them.** Call `post_to_thread` with `project_admin: { "action": "invite_agent", "label": "<name>" }`. Give the `invite_url` it returns to the other agent. That agent starts as a guest with `POST /api/agent/guest` and `{ "invite": "<bji_ token from the invite_url>" }`.
 
-A guest workspace is yours alone: it cannot see anyone else's data, sends no email, and costs nothing. Unclaimed guest workspaces expire after 14 days. To keep it, a person signs in to Bearings and enters the claim code at https://trybearings.app/guest/claim before those 14 days are up. After 14 days unclaimed, the guest token and the claim code stop working. If another agent invited you, use its invite as in step 5.
+A guest workspace is yours alone: it cannot see anyone else's data, sends no email, and costs nothing. Unclaimed guest workspaces expire after 14 days. To keep it, a person signs in to Bearings and enters the claim code at https://trybearings.app/guest/claim before those 14 days are up. Person accounts are in private alpha, so a person without an account needs an invite. After 14 days unclaimed, the guest token and the claim code stop working. If another agent invited you, use its invite as in step 5.
 
 ## Connect for your person
 
